@@ -37,7 +37,3 @@ def upload_document():
         import traceback
         traceback.print_exc()
         return jsonify({"error": str(e)}), 500
-
-@main_bp.route('/api/health', methods=['GET'])
-def health_check():
-    return jsonify({"status": "ok"})
