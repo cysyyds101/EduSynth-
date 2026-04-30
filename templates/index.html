@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSynth - 智能教育内容生成平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            padding: 40px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        .upload-section {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 60px 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+
+        .upload-section:hover {
+            border-color: #764ba2;
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+
+        .upload-section.dragover {
+            background: #f0f3ff;
+            border-color: #764ba2;
+        }
+
+        .upload-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .upload-hint {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-generate:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .result-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        .result-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: #f0f3ff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            background: #e0e6ff;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .result-content {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 30px;
+            display: none;
+        }
+
+        .result-content.active {
+            display: block;
+        }
+
+        .result-content pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: inherit;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .error-message {
+            background: #ffe0e0;
+            color: #d00;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        .file-info {
+            background: #e8f4e8;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .file-info.active {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .file-name {
+            font-weight: bold;
+            color: #2a9d2a;
+        }
+
+        .file-remove {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .api-status {
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+
+        .api-status.connected {
+            background: #e8f4e8;
+            color: #2a9d2a;
+        }
+
+        .api-status.disconnected {
+            background: #ffe0e0;
+            color: #d00;
+        }
+
+        .api-status.checking {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 EduSynth - 智能教育内容生成平台</h1>
+            <p>基于大模型的文档转教学资源解决方案</p>
+        </div>
+
+        <div class="main-card">
+            <div id="apiStatus" class="api-status checking">
+                正在检查API连接状态...
+            </div>
+
+            <div id="fileInfo" class="file-info">
+                <span class="file-name" id="fileName"></span>
+                <button class="file-remove" onclick="removeFile()">移除</button>
+            </div>
+
+            <div class="upload-section" id="uploadSection">
+                <div class="upload-icon">📄</div>
+                <div class="upload-text">点击或拖拽文件到此处上传</div>
+                <div class="upload-hint">支持 PDF、Word (.docx)、TXT 格式</div>
+                <input type="file" id="fileInput" class="file-input" accept=".pdf,.docx,.txt">
+            </div>
+
+            <button class="btn-generate" id="generateBtn" onclick="generateContent()" disabled>
+                🚀 开始生成教学资源
+            </button>
+
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <div class="loading-text" id="loadingText">正在分析文档并生成内容，请稍候...</div>
+            </div>
+
+            <div id="errorMessage" class="error-message"></div>
+
+            <div id="resultSection" class="result-section">
+                <div class="result-tabs">
+                    <button class="tab-btn active" onclick="showTab('analysis')">📋 文档分析报告</button>
+                    <button class="tab-btn" onclick="showTab('ppt')">📊 PPT生成方案</button>
+                    <button class="tab-btn" onclick="showTab('video')">🎬 视频脚本方案</button>
+                    <button class="tab-btn" onclick="showTab('full')">📄 完整结果</button>
+                </div>
+
+                <div id="analysisTab" class="result-content active">
+                    <pre id="analysisContent"></pre>
+                </div>
+
+                <div id="pptTab" class="result-content">
+                    <pre id="pptContent"></pre>
+                </div>
+
+                <div id="videoTab" class="result-content">
+                    <pre id="videoContent"></pre>
+                </div>
+
+                <div id="fullTab" class="result-content">
+                    <pre id="fullContent"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        let generatedResult = null;
+
+        const uploadSection = document.getElementById('uploadSection');
+        const fileInput = document.getElementById('fileInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const loading = document.getElementById('loading');
+        const loadingText = document.getElementById('loadingText');
+        const resultSection = document.getElementById('resultSection');
+        const errorMessage = document.getElementById('errorMessage');
+
+        uploadSection.addEventListener('click', () => fileInput.click());
+
+        uploadSection.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadSection.classList.add('dragover');
+        });
+
+        uploadSection.addEventListener('dragleave', () => {
+            uploadSection.classList.remove('dragover');
+        });
+
+        uploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+            const allowedExtensions = ['pdf', 'docx', 'txt'];
+            const fileExtension = file.name.split('.').pop().toLowerCase();
+
+            if (!allowedExtensions.includes(fileExtension)) {
+                showError('不支持的文件格式，请上传 PDF、Word 或 TXT 文件');
+                return;
+            }
+
+            selectedFile = file;
+            fileName.textContent = file.name;
+            fileInfo.classList.add('active');
+            generateBtn.disabled = false;
+            hideError();
+            resultSection.classList.remove('active');
+        }
+
+        function removeFile() {
+            selectedFile = null;
+            fileInput.value = '';
+            fileInfo.classList.remove('active');
+            generateBtn.disabled = true;
+            resultSection.classList.remove('active');
+        }
+
+        async function generateContent() {
+            if (!selectedFile) {
+                showError('请先选择文件');
+                return;
+            }
+
+            loading.classList.add('active');
+            generateBtn.disabled = true;
+            hideError();
+            resultSection.classList.remove('active');
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                loadingText.textContent = '正在上传并分析文档...';
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || '生成失败');
+                }
+
+                generatedResult = data.data.result;
+                displayResults(generatedResult);
+                loading.classList.remove('active');
+                resultSection.classList.add('active');
+
+            } catch (error) {
+                showError(error.message || '生成过程中出现错误，请重试');
+                loading.classList.remove('active');
+            } finally {
+                generateBtn.disabled = false;
+            }
+        }
+
+        function displayResults(result) {
+            document.getElementById('fullContent').textContent = result;
+
+            const sections = parseSections(result);
+            if (sections.analysis) {
+                document.getElementById('analysisContent').textContent = sections.analysis;
+            }
+            if (sections.ppt) {
+                document.getElementById('pptContent').textContent = sections.ppt;
+            }
+            if (sections.video) {
+                document.getElementById('videoContent').textContent = sections.video;
+            }
+
+            showTab('full');
+        }
+
+        function parseSections(result) {
+            const sections = {};
+            const patterns = {
+                analysis: /\*\*第一部分：文档分析报告\*\*([\s\S]*?)(?=\*\*第二部分|\*\*PPT生成方案|$)/,
+                ppt: /\*\*第二部分：PPT生成方案\*\*([\s\S]*?)(?=\*\*第三部分|\*\*教学视频脚本方案|$)/,
+                video: /\*\*第三部分：教学视频脚本方案\*\*([\s\S]*?)$/
+            };
+
+            for (const [key, pattern] of Object.entries(patterns)) {
+                const match = result.match(pattern);
+                if (match) {
+                    sections[key] = match[0];
+                }
+            }
+
+            if (!sections.analysis && !sections.ppt && !sections.video) {
+                const parts = result.split(/\*{2,}[^*]+\*{2,}/);
+                if (parts.length >= 4) {
+                    sections.analysis = parts[1] || '';
+                    sections.ppt = parts[2] || '';
+                    sections.video = parts[3] || '';
+                }
+            }
+
+            return sections;
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.result-content').forEach(content => content.classList.remove('active'));
+
+            const tabBtn = document.querySelector(`.tab-btn[onclick="showTab('${tabName}')"]`);
+            const tabContent = document.getElementById(`${tabName}Tab`);
+
+            if (tabBtn) tabBtn.classList.add('active');
+            if (tabContent) tabContent.classList.add('active');
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('active');
+        }
+
+        function hideError() {
+            errorMessage.classList.remove('active');
+        }
+
+        async function checkApiStatus() {
+            const statusEl = document.getElementById('apiStatus');
+            statusEl.className = 'api-status checking';
+            statusEl.textContent = '正在检查API连接状态...';
+
+            try {
+                const response = await fetch('/api/health');
+                if (response.ok) {
+                    statusEl.className = 'api-status connected';
+                    statusEl.textContent = '✓ API服务已就绪';
+                } else {
+                    throw new Error('API不可用');
+                }
+            } catch (e) {
+                statusEl.className = 'api-status disconnected';
+                statusEl.textContent = '✗ API服务暂不可用，但您仍可上传文件';
+            }
+        }
+
+        checkApiStatus();
+        setInterval(checkApiStatus, 30000);
+    </script>
+</body>
+</html>

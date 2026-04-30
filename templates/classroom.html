@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSynth - 智能课堂</title>
+    <link rel="stylesheet" href="/static/css/classroom.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="classroom-container">
+        <!-- 左侧边栏 -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">🎓</span>
+                    <span class="logo-text" id="logoText">课堂</span>
+                </div>
+                <button class="sidebar-toggle" id="sidebarToggle" title="折叠侧边栏">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="sidebar-content">
+                <div class="upload-section">
+                    <label class="upload-btn">
+                        <input type="file" id="lessonFile" accept=".pdf,.docx,.txt" hidden>
+                        <span class="upload-icon">📁</span>
+                        <span class="upload-text" id="uploadText">上传文档</span>
+                    </label>
+                </div>
+                
+                <div class="slide-list" id="slideList">
+                    <div class="slide-list-header">
+                        <span>幻灯片</span>
+                    </div>
+                    <div class="slides-container" id="slidesContainer">
+                        <div class="empty-slides">
+                            <p>暂无幻灯片</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-area">
+            <!-- 顶部导航栏 -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="sidebar-toggle-mobile" id="sidebarToggleMobile">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3" x2="21" y1="12" y2="12"/>
+                            <line x1="3" x2="21" y1="6" y2="6"/>
+                            <line x1="3" x2="21" y1="18" y2="18"/>
+                        </svg>
+                    </button>
+                    <div class="lesson-info">
+                        <h1 id="lessonTitle">智能教育课堂</h1>
+                        <p class="lesson-id" id="lessonId">Classroom: loading...</p>
+                    </div>
+                </div>
+                
+                <div class="header-center">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <span class="progress-text" id="progressText">0/0</span>
+                </div>
+                
+                <div class="header-right">
+                    <button class="control-btn" id="volumeBtn" title="静音">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                        </svg>
+                    </button>
+                    <button class="control-btn" id="fullscreenBtn" title="全屏">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M7 3h10v4"/>
+                            <path d="M21 7v10h-4"/>
+                            <path d="M17 21H7v-4"/>
+                            <path d="M3 17V7h4"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- 幻灯片内容区 -->
+            <main class="slide-area">
+                <div class="slide-container" id="slideContainer">
+                    <div class="upload-prompt" id="uploadPrompt">
+                        <div class="upload-icon-large">📚</div>
+                        <h2>上传课程文档开始学习</h2>
+                        <p>支持 PDF、Word、TXT 格式文件</p>
+                        <button class="btn-primary btn-large" id="triggerUpload">选择文件</button>
+                    </div>
+                    
+                    <div class="slide-content" id="slideContent" style="display:none;">
+                        <div class="slide-header">
+                            <span class="slide-number" id="slideNumber">1 / 1</span>
+                            <h2 class="slide-title" id="slideTitle">幻灯片标题</h2>
+                        </div>
+                        <div class="slide-body" id="slideBody">
+                            <div class="slide-text" id="slideText">
+                                <ul id="bulletPoints"></ul>
+                            </div>
+                        </div>
+                        <div class="slide-notes" id="slideNotes" style="display:none;">
+                            <h4>📝 演讲者备注</h4>
+                            <p id="notesContent"></p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- 底部控制栏 -->
+            <footer class="bottom-controls">
+                <div class="nav-buttons">
+                    <button class="nav-btn" id="prevBtn" disabled>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m12 19-7-7 7-7"/>
+                            <path d="M19 12H5"/>
+                        </svg>
+                        <span>上一页</span>
+                    </button>
+                </div>
+                
+                <div class="playback-controls">
+                    <button class="playback-btn" id="playBtn" disabled>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                    </button>
+                    <button class="playback-btn" id="stopBtn" disabled>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="6" y="4" width="12" height="16" rx="2"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="nav-buttons">
+                    <button class="nav-btn" id="nextBtn" disabled>
+                        <span>下一页</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m12 5 7 7-7 7"/>
+                            <path d="M5 12h14"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="speed-control">
+                    <select id="playbackSpeed" disabled>
+                        <option value="0.5">0.5x</option>
+                        <option value="0.75">0.75x</option>
+                        <option value="1" selected>1x</option>
+                        <option value="1.25">1.25x</option>
+                        <option value="1.5">1.5x</option>
+                        <option value="2">2x</option>
+                    </select>
+                </div>
+                
+                <div class="role-switcher">
+                    <select id="roleSelector" disabled>
+                        <option value="teacher">👨‍🏫 教师</option>
+                        <option value="student">👨‍🎓 学生</option>
+                        <option value="assistant">🤖 助教</option>
+                    </select>
+                </div>
+            </footer>
+
+            <!-- 智能体头像栏 -->
+            <div class="agent-bar" id="agentBar">
+                <div class="agent-avatars" id="agentAvatars">
+                    <div class="agent-avatar" data-agent="teacher">
+                        <span class="avatar-icon">👨‍🏫</span>
+                        <span class="agent-name">教师</span>
+                        <span class="agent-status offline"></span>
+                    </div>
+                    <div class="agent-avatar" data-agent="student">
+                        <span class="avatar-icon">👨‍🎓</span>
+                        <span class="agent-name">学生</span>
+                        <span class="agent-status offline"></span>
+                    </div>
+                    <div class="agent-avatar" data-agent="assistant">
+                        <span class="avatar-icon">🤖</span>
+                        <span class="agent-name">助教</span>
+                        <span class="agent-status offline"></span>
+                    </div>
+                </div>
+                <div class="speaking-indicator" id="speakingIndicator" style="display:none;">
+                    <span class="speaking-text" id="speakingText"></span>
+                    <span class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧聊天面板 -->
+        <div class="chat-panel" id="chatPanel">
+            <div class="chat-header">
+                <div class="chat-tabs">
+                    <button class="chat-tab active" id="tabChat">讨论</button>
+                    <button class="chat-tab" id="tabNotes">讲义</button>
+                </div>
+                <div class="chat-actions">
+                    <button class="chat-action-btn" id="voiceInputBtn" title="语音输入">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 19c0 3.31-2.69 6-6 6-1.01 0-1.97-.25-2.8-.7"/>
+                            <path d="M19.9 14.3c-1.13-3.55-4.03-6.3-7.9-6.3-4.42 0-8 3.58-8 8v1"/>
+                            <path d="M9.6 8.9c-1.59.77-2.6 2.35-2.6 4.1 0 2.21 1.79 4 4 4 .29 0 .57-.04.84-.1"/>
+                            <circle cx="15" cy="9" r="3"/>
+                        </svg>
+                    </button>
+                    <button class="chat-action-btn" id="voiceOutputBtn" title="语音输出">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                        </svg>
+                    </button>
+                    <button class="chat-action-btn" id="chatToggle" title="折叠聊天">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m9 18 6-6-6-6"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="chat-content">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="welcome-message">
+                        <div class="welcome-icon">👋</div>
+                        <p>欢迎来到智能课堂！请先上传课程文档开始学习。</p>
+                    </div>
+                </div>
+                
+                <div class="notes-content" id="notesContentArea" style="display:none;">
+                    <div class="notes-empty">
+                        <p>暂无讲义内容</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input-area">
+                <input type="text" id="userInput" placeholder="输入你的问题..." disabled>
+                <button class="btn-primary chat-send-btn" id="sendBtn" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m22 2-7 20-4.5-9L2 11z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 加载遮罩 -->
+        <div class="loading-overlay" id="loadingOverlay" style="display:none;">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <p>AI正在思考中...</p>
+                <div class="loading-progress">
+                    <div class="loading-bar">
+                        <div class="loading-fill" id="loadingFill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/classroom.js"></script>
+</body>
+</html>
